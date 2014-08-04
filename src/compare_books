@@ -1,0 +1,17 @@
+#!/bin/sh
+
+python manage.py distances --book1 25a --book2 08a > ../distances/25a08a.out &
+sleep 1
+python manage.py distances --book1 25a --book2 08b > ../distances/25a08b.out &
+sleep 1
+python manage.py distances --book1 25b --book2 08a > ../distances/25b08a.out &
+sleep 1
+python manage.py distances --book1 25b --book2 08b > ../distances/25b08b.out &
+sleep 1
+python manage.py distances --book1 25a --book2 09a > ../distances/25a09a.out &
+sleep 1
+python manage.py distances --book1 25a --book2 09b > ../distances/25a09b.out &
+sleep 1
+python manage.py distances --book1 25b --book2 09a > ../distances/25b09a.out &
+sleep 1
+python manage.py distances --book1 25b --book2 09b > ../distances/25b09b.out &
