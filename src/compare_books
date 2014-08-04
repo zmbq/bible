@@ -1,17 +1,23 @@
 #!/bin/sh
 
-python manage.py distances --book1 25a --book2 08a > ../distances/25a08a.out &
-sleep 1
-python manage.py distances --book1 25a --book2 08b > ../distances/25a08b.out &
-sleep 1
-python manage.py distances --book1 25b --book2 08a > ../distances/25b08a.out &
-sleep 1
-python manage.py distances --book1 25b --book2 08b > ../distances/25b08b.out &
-sleep 1
-python manage.py distances --book1 25a --book2 09a > ../distances/25a09a.out &
-sleep 1
-python manage.py distances --book1 25a --book2 09b > ../distances/25a09b.out &
-sleep 1
-python manage.py distances --book1 25b --book2 09a > ../distances/25b09a.out &
-sleep 1
-python manage.py distances --book1 25b --book2 09b > ../distances/25b09b.out &
+echo 25a 08a
+python manage.py distances --book1 25a --book2 08a --threshold 60 > ../distances/25a08a.out 
+echo 25a 08b
+python manage.py distances --book1 25a --book2 08b --threshold 60 > ../distances/25a08b.out
+echo 25b 08a
+python manage.py distances --book1 25b --book2 08a --threshold 60 > ../distances/25b08a.out 
+echo 25b 08a
+python manage.py distances --book1 25b --book2 08b --threshold 60 > ../distances/25b08b.out 
+echo 25a 09a
+python manage.py distances --book1 25a --book2 09a --threshold 60 > ../distances/25a09a.out
+echo 25a 09b
+python manage.py distances --book1 25a --book2 09b --threshold 60 > ../distances/25a09b.out
+echo 25b 09a
+python manage.py distances --book1 25b --book2 09a --threshold 60 > ../distances/25b09a.out
+echo 25b 09b
+python manage.py distances --book1 25b --book2 09b --threshold 60 > ../distances/25b09b.out
+echo 25a 26
+python manage.py distances --book1 25a --book2 26 --threshold 60 > ../distances/25a26.out
+echo 25b 26
+python manage.py distances --book1 25b --book2 26 --threshold 60 > ../distances/25b26.out
+echo Done

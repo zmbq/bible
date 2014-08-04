@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load staticfiles %}
+
+{% block body %}
+<table class="table">
+{% for verse in verses %}
+    <tr>
+        <td class="verse-number">
+            {{ verse.hebrew_number }}
+        </td>
+        <td>
+            <span class="verse">{{ verse.vowel_text }}</span>
+            {% if verse.similarity %}
+                <br/>
+                <span class="verse-small {% if verse.similarity.distance > 50 %}unsure{% endif %}">
+                    {{ verse.similarity.verse2.vowel_text }}
+                </span>
+                <span class="verse-number-small">
+                    ( <a href="{% url "text.views.compare_chapter" book=verse.similarity.verse2.book.mamre_code chapter=verse.similarity.verse2.chapter %}">
+                        {{ verse.similarity.verse2.title }}
+                      </a>
+                    )
+                </span>
+            {% endif %}
+        </td>
+    </tr>
+{% endfor %}
+</table>
+{% endblock %}
+
+{% block navbar %}
+    <div class="navbar-header">
+        <a class="btn btn-default navbar-btn {% if prev_url %}{% else %}btn-disabled{% endif %}" href="{{ prev_url }}">הפרק הקודם</a>
+        <a class="btn btn-default navbar-brn {% if next_url %}{% else %}btn-disabled{% endif %}" href="{{ next_url }}">הפרק הבא</a>
+    </div>
+
+{% endblock %}

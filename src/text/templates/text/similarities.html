@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load staticfiles %}
+
+{% block title %}
+דמיון
+{% endblock %}
+
+{% block body %}
+<table class="table">
+    <tr>
+        <th>ציון</th>
+        <th>פסוק 1</th>
+        <th></th>
+        <th>פסוק 2</th>
+        <th></th>
+    </tr>
+    {% for s in similarities %}
+        <tr>
+            <td>{{ s.distance|floatformat:2 }}</td>
+            <td>{{ s.verse1.book.name }} {{ s.verse1.hebrew_chapter }} {{ s.verse1.hebrew_number }}</td>
+            <td>{{ s.verse1.vowel_text }}</td>
+            <td>{{ s.verse2.book.name }} {{ s.verse2.hebrew_chapter }} {{ s.verse2.hebrew_number }}</td>
+            <td>{{ s.verse2.vowel_text }}</td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}

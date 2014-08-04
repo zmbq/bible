@@ -12,5 +12,5 @@ def book_name(verse):
     return verse.book.name
 
 class VerseAdmin(admin.ModelAdmin):
-    list_display = (book_name, 'chapter', 'number', 'text')
+    list_display = (book_name, 'chapter', 'number', 'vowel_text')
 admin.site.register(Verse, VerseAdmin)

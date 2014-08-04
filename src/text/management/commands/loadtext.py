@@ -115,10 +115,8 @@ class Command(NoArgsCommand):
             # Another <a name=...>
             cur = cur.nextSibling.nextSibling
 
-            v = Verse(book=book, chapter=num, number=number, type='V', text=text)
-            v.save()
-            no_vowels = self.strip_vowels(text)
-            v = Verse(book=book, chapter=num, number=number, type='P', text=no_vowels)
+            v = Verse(book=book, chapter=num, number=number, vowel_text=text)
+            v.plain_text = self.strip_vowels(v.vowel_text)
             v.save()
             number += 1
 

@@ -69,14 +69,10 @@ TEXT_ROOT = os.path.join(BASE_DIR, '../text')
 # Internationalization
 # https://docs.djangoproject.com/en/dev/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'UTC'
-
+LANGUAGE_CODE = 'he-il'
+TIME_ZONE = 'Asia/Jerusalem'
 USE_I18N = True
-
 USE_L10N = True
-
 USE_TZ = True
 
 
@@ -84,3 +80,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/dev/howto/static-files/
 
 STATIC_URL = '/static/'
+
+STATICFILES_DIRS = (
+    os.path.join(BASE_DIR, "project/resources"),
+)
+
+TEMPLATE_DIRS = (
+    os.path.join(BASE_DIR, "project/templates"),
+)

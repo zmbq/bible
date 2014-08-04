@@ -1,0 +1,29 @@
+div.body {
+    margin-top: 60px;
+}
+
+.verse {
+    font-family: david;
+    font-size: 140%;
+    text-align: justify;
+}
+
+.verse-number {
+    vertical-align: 9%;
+}
+
+.verse-small {
+    font-family: david;
+    font-size: 130%;
+    color: #606060;
+    text-align: justify;
+}
+
+.verse-small.unsure {
+    color: #A0A0B0;
+}
+
+.verse-number-small {
+    font-size: 60%
+    vertical-align: 9%;
+}
