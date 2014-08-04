@@ -1,6 +1,7 @@
 import copy
 from django.core.urlresolvers import reverse
-from django.shortcuts import render, get_object_or_404
+from django.db.models import Max
+from django.shortcuts import render, get_object_or_404, redirect
 
 # Create your views here.
 from text.misc import num_to_heb
@@ -60,6 +61,18 @@ def compare_chapter(request, book, chapter):
             else:
                 in_sequence = False
 
+    def load_chapters(book):
+        max_chapter = Verse.objects.filter(book=book).aggregate(Max('chapter'))['chapter__max']
+        chapters = []
+        for num in range(1, max_chapter+1):
+            chapter_dict = dict(
+                num = num,
+                name = num_to_heb(num),
+                url=reverse(compare_chapter, kwargs={'book': book.mamre_code, 'chapter': num})
+            )
+            chapters.append(chapter_dict)
+        return chapters
+
     book = get_object_or_404(Book, mamre_code=book)
     chapter = int(chapter)
     verses = list(Verse.objects.filter(book=book, chapter=chapter).order_by('number'))
@@ -69,12 +82,22 @@ def compare_chapter(request, book, chapter):
         verse.similarity = similarities.get(verse.number, None)
     fill_blanks(verses)
 
+    books = Book.objects.all().order_by('mamre_code')
+    chapters = load_chapters(book)
+
     context = dict(
         title = '%s %s' % (book.name, num_to_heb(chapter)),
-        verses = verses
+        verses = verses,
+        books = books,
+        chapters = chapters,
+        book = book,
+        chapter_heb = num_to_heb(chapter),
     )
     if chapter>1:
         context['prev_url'] = reverse(compare_chapter, kwargs={'book':book.mamre_code, 'chapter': chapter-1})
     if Verse.objects.filter(book=book, chapter=chapter+1):
         context['next_url'] = reverse(compare_chapter, kwargs={'book':book.mamre_code, 'chapter': chapter+1})
     return render(request, "text/compare_chapter.html", context)
+
+def default(request):
+    return redirect(compare_chapter, book='01', chapter=1)

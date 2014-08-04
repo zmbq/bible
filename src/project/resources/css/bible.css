@@ -27,3 +27,17 @@ div.body {
     font-size: 60%
     vertical-align: 9%;
 }
+
+.columny{
+    -moz-column-count:2; /* Firefox */
+    -webkit-column-count:2; /* Safari and Chrome */
+    column-count:2;
+    width: 250px;
+}
+
+.columny-narrow {
+    -moz-column-count:3; /* Firefox */
+    -webkit-column-count:3; /* Safari and Chrome */
+    column-count:3;
+    width: 100px;
+}
