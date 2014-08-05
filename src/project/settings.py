@@ -32,6 +32,7 @@ ALLOWED_HOSTS = []
 INSTALLED_APPS = (
     'django.contrib.staticfiles',
     'text',
+    'distances',
 )
 
 MIDDLEWARE_CLASSES = (
@@ -46,16 +47,12 @@ WSGI_APPLICATION = 'project.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/dev/ref/settings/#databases
-
+import dj_database_url
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, '../db/bible.db'),
-    }
+    'default': dj_database_url.config(),
 }
 
-TEXT_ROOT = os.path.join(BASE_DIR, '../text')
+TEXT_ROOT = os.path.join(BASE_DIR, 'text/bible_text/')
 
 # Internationalization
 # https://docs.djangoproject.com/en/dev/topics/i18n/
@@ -79,3 +76,11 @@ STATICFILES_DIRS = (
 TEMPLATE_DIRS = (
     os.path.join(BASE_DIR, "project/templates"),
 )
+
+# Get more settings from local_settings.py
+try:
+    with open(os.path.join(BASE_DIR, 'project/local_settings.py')) as f:
+        code = compile(f.read(), "local_settings.py", 'exec')
+        exec(code)
+except IOError:
+    pass

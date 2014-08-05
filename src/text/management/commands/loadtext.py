@@ -20,7 +20,7 @@ class Command(NoArgsCommand):
     href_re = re.compile('t(?P<number>\d\d)(?P<division>.)?01\.htm')
 
     def read_book_index(self):
-        index_path = os.path.join(settings.TEXT_ROOT, 'vowels/t0.htm')
+        index_path = os.path.join(settings.TEXT_ROOT, 't0.htm')
         soup = BeautifulSoup(open(index_path, encoding='windows-1255'))
         links = soup.find_all('a', href=self.href_re)
         return links
@@ -44,8 +44,7 @@ class Command(NoArgsCommand):
                 b.save()
 
     def get_num_chapters(self, book):
-        path = os.path.join(settings.TEXT_ROOT, "vowels")
-        pattern = '%s/t%s??*.htm' % (path, book.mamre_code)
+        pattern = '%s/t%s??*.htm' % (settings.TEXT_ROOT, book.mamre_code)
         chapter_names = glob.glob(pattern)
         return len(chapter_names)
 
@@ -57,7 +56,7 @@ class Command(NoArgsCommand):
         else:
             tens = str(tens)
         filename = 't%s%s%s.htm' % (book.mamre_code, tens, ones)
-        path = os.path.join(settings.TEXT_ROOT, "vowels/%s" % filename)
+        path = os.path.join(settings.TEXT_ROOT, filename)
         with open(path, encoding='windows-1255') as file:
             text = file.read()
         text = text.replace('<BR>', '')

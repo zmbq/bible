@@ -6,7 +6,7 @@ from django.db import models, migrations
 
 
 def load_fixture(apps, schema_editor):
-    call_command('loaddata', 'text/db.json')
+    call_command('loadtext')
 
 class Migration(migrations.Migration):
 
