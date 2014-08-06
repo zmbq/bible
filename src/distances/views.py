@@ -31,7 +31,14 @@ def compare_chapter(request, book, chapter):
 
         new_sim = Distance(distance = 100.0)
         new_sim.verse1 = Verse.objects.get(book=sim.verse1.book, chapter=sim.verse1.chapter, number=sim.verse1.number+delta)
-        new_sim.verse2 = Verse.objects.get(book=sim.verse2.book, chapter=sim.verse2.chapter, number=sim.verse2.number+delta)
+        try:
+            new_sim.verse2 = Verse.objects.get(book=sim.verse2.book, chapter=sim.verse2.chapter, number=sim.verse2.number+delta)
+        except Verse.DoesNotExist:
+            if delta==1: # First verse of next chapter
+                new_sim.verse2 = Verse.objects.get(book=sim.verse2.book, chapter=sim.verse2.chapter+1, number=1)
+            else: # Last verse of previous chapter
+                last_verse_number = Verse.objects.filter(book=sim.verse2.book, chapter=sim.verse2.chapter-1).aggregate(Max('number'))['number__max']
+                new_sim.verse2 = Verse.objects.get(book=sim.verse2.book, chapter=sim.ver2.chapter-1, number=last_verse_number)
         return new_sim
 
     def get_similarity_ranges(verses):
@@ -93,7 +100,7 @@ def compare_chapter(request, book, chapter):
 
         # First range - fill before the start
         if ranges[0][1]-ranges[0][0] > 1:  # At least 2 verses to add more similarities
-            for i in range(ranges[0][0]-1, 0, -1):
+            for i in range(ranges[0][0]-1, -1, -1):
                 try:
                     new_sim = increment_similarity(verses[i+1].similarity, -1)
                     new_sim.certainty = 'estimate'

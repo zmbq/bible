@@ -47,10 +47,7 @@ WSGI_APPLICATION = 'project.wsgi.application'
 
 
 # Database
-import dj_database_url
-DATABASES = {
-    'default': dj_database_url.config(),
-}
+# Defined in local_settings.py
 
 TEXT_ROOT = os.path.join(BASE_DIR, 'text/bible_text/')
 
