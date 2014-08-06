@@ -38,7 +38,7 @@ def compare_chapter(request, book, chapter):
                 new_sim.verse2 = Verse.objects.get(book=sim.verse2.book, chapter=sim.verse2.chapter+1, number=1)
             else: # Last verse of previous chapter
                 last_verse_number = Verse.objects.filter(book=sim.verse2.book, chapter=sim.verse2.chapter-1).aggregate(Max('number'))['number__max']
-                new_sim.verse2 = Verse.objects.get(book=sim.verse2.book, chapter=sim.ver2.chapter-1, number=last_verse_number)
+                new_sim.verse2 = Verse.objects.get(book=sim.verse2.book, chapter=sim.verse2.chapter-1, number=last_verse_number)
         return new_sim
 
     def get_similarity_ranges(verses):

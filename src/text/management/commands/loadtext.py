@@ -71,7 +71,8 @@ class Command(NoArgsCommand):
         stripped = ''.join(stripped)
 
         # Now break into words on punctuation
-        words = re.split('\W+', stripped)
+        self.split = re.split('\W+', stripped)
+        words = self.split
         words = [word for word in words if word.strip()]
 
         # And unite again with spaces
