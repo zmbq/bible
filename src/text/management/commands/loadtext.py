@@ -4,8 +4,8 @@ from django.db import transaction
 from text.models import Verse, Book
 from bs4 import BeautifulSoup, NavigableString
 import os.path
-import re
 import glob
+import re
 
 __author__ = 'zmbq'
 
@@ -63,11 +63,8 @@ class Command(NoArgsCommand):
         return text
 
     def strip_vowels(self, text):
-        # Remove the paragraph marks
-        if text[-3:] in ('{פ}', '{ס}'):
-            stripped = text[:-3]
-        else:
-            stripped = text
+        # Remove the {?} marks, no need for them in plain text
+        stripped = re.sub('\{.\}', '', text)
 
         # Now take only the Hebrew characters - no vowels, no punctuation, no nothing
         stripped = [c for c in stripped if not 1425<=ord(c)<=1479]
