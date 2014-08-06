@@ -109,15 +109,16 @@ class Command(NoArgsCommand):
                     text += cur.getText().strip()
                 cur = cur.nextSibling
             self.stdout.write(text)
+            v = Verse(book=book, chapter=num, number=number, vowel_text=text)
+            v.plain_text = self.strip_vowels(v.vowel_text)
+            v.save()
+            number += 1
+
             if not cur:
                 break
             # Another <a name=...>
             cur = cur.nextSibling.nextSibling
 
-            v = Verse(book=book, chapter=num, number=number, vowel_text=text)
-            v.plain_text = self.strip_vowels(v.vowel_text)
-            v.save()
-            number += 1
 
     def load_book(self, book):
         for chapter_num in range(1, 1+self.get_num_chapters(book)):
