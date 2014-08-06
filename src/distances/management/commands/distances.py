@@ -42,7 +42,8 @@ class Command(NoArgsCommand):
                     similarities.append(obj)
                     obj = Distance(verse1=v2, verse2=v1, distance=dist)
                     similarities.append(obj)
-                    if len(similarities) > 1000:
+                    if len(similarities) >= 1000:
+                        self.stdout.write('\nWriting 1000')
                         Distance.objects.bulk_create(similarities)
                         similarities = []
 
