@@ -1,5 +1,5 @@
 from django.db import models
-from text.misc import num_to_heb
+from text.templatetags.bibletags import heb_num
 
 
 class Book(models.Model):
@@ -18,11 +18,11 @@ class Verse(models.Model):
 
     @property
     def hebrew_number(self):
-        return num_to_heb(self.number)
+        return heb_num(self.number)
 
     @property
     def hebrew_chapter(self):
-        return num_to_heb(self.chapter)
+        return heb_num(self.chapter)
 
     @property
     def title(self):

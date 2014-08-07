@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% load staticfiles %}
+{% load bibletags %}
 
 {% block body %}
 <h3>{{ title }}</h3>
 {% for verse in verses %}
     <p>
-        <span class="verse-number">{{ verse.hebrew_number }}</span>
+        <span class="verse-number">{{ verse.number | heb_num }}</span>
         <span class="verse">{{ verse.vowel_text }}</span>
     </p>
 {% endfor %}

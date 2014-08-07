@@ -33,6 +33,7 @@ INSTALLED_APPS = (
     'django.contrib.staticfiles',
     'text',
     'distances',
+    'mefarshim',
 )
 
 MIDDLEWARE_CLASSES = (
@@ -46,10 +47,10 @@ ROOT_URLCONF = 'project.urls'
 WSGI_APPLICATION = 'project.wsgi.application'
 
 
-# Database
-# Defined in local_settings.py
+# Database is defined in local_settings.py
 
-TEXT_ROOT = os.path.join(BASE_DIR, 'text/bible_text/')
+BIBLE_TEXT_ROOT = os.path.join(BASE_DIR, 'text/bible_text/')
+MEFARSHIM_TEXT_ROOT = os.path.join(BASE_DIR, 'mefarshim/wikitext/')
 
 # Internationalization
 # https://docs.djangoproject.com/en/dev/topics/i18n/

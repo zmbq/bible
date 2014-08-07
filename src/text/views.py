@@ -4,8 +4,8 @@ from django.db.models import Max
 from django.shortcuts import render, get_object_or_404, redirect
 
 # Create your views here.
-from text.misc import num_to_heb
 from text.models import Book, Verse
+from text.templatetags.bibletags import heb_num
 
 
 def show_chapter(request, book, chapter):
@@ -13,7 +13,7 @@ def show_chapter(request, book, chapter):
     chapter = int(chapter)
     verses = Verse.objects.filter(book=book, chapter=chapter).order_by('number')
     context = dict(
-        title = '%s %s' % (book.name, num_to_heb(chapter)),
+        title = '%s %s' % (book.name, heb_num(chapter)),
         verses = verses
     )
     if chapter>1:

@@ -2,8 +2,9 @@ from django.core.urlresolvers import reverse
 from django.db.models import Max
 from django.shortcuts import render, get_object_or_404
 from distances.models import Distance
-from text.misc import num_to_heb
 from text.models import Verse, Book
+from text.templatetags.bibletags import heb_num
+
 
 def similar(request, threshold):
     if threshold:
@@ -124,7 +125,7 @@ def compare_chapter(request, book, chapter):
         for num in range(1, max_chapter+1):
             chapter_dict = dict(
                 num = num,
-                name = num_to_heb(num),
+                name = heb_num(num),
                 url=reverse(compare_chapter, kwargs={'book': book.mamre_code, 'chapter': num})
             )
             chapters.append(chapter_dict)
@@ -144,12 +145,12 @@ def compare_chapter(request, book, chapter):
     chapters = load_chapters(book)
 
     context = dict(
-        title = '%s %s' % (book.name, num_to_heb(chapter)),
+        title = '%s %s' % (book.name, heb_num(chapter)),
         verses = verses,
         books = books,
         chapters = chapters,
         book = book,
-        chapter_heb = num_to_heb(chapter),
+        chapter_heb = heb_num(chapter),
     )
     if chapter>1:
         context['prev_url'] = reverse(compare_chapter, kwargs={'book':book.mamre_code, 'chapter': chapter-1})

@@ -20,7 +20,7 @@ class Command(NoArgsCommand):
     href_re = re.compile('t(?P<number>\d\d)(?P<division>.)?01\.htm')
 
     def read_book_index(self):
-        index_path = os.path.join(settings.TEXT_ROOT, 't0.htm')
+        index_path = os.path.join(settings.BIBLE_TEXT_ROOT, 't0.htm')
         soup = BeautifulSoup(open(index_path, encoding='windows-1255'))
         links = soup.find_all('a', href=self.href_re)
         return links
@@ -34,6 +34,10 @@ class Command(NoArgsCommand):
             name = link.getText()
             if name == 'יהושוע':
                 name = 'יהושע'
+            elif name == 'דנייאל':
+                name = 'דניאל'
+            elif name == 'חגיי':
+                name = 'חגי'
             if not division:
                 b = Book(name=name, mamre_code=number)
                 b.save()
@@ -44,7 +48,7 @@ class Command(NoArgsCommand):
                 b.save()
 
     def get_num_chapters(self, book):
-        pattern = '%s/t%s??*.htm' % (settings.TEXT_ROOT, book.mamre_code)
+        pattern = '%s/t%s??*.htm' % (settings.BIBLE_TEXT_ROOT, book.mamre_code)
         chapter_names = glob.glob(pattern)
         return len(chapter_names)
 
@@ -56,7 +60,7 @@ class Command(NoArgsCommand):
         else:
             tens = str(tens)
         filename = 't%s%s%s.htm' % (book.mamre_code, tens, ones)
-        path = os.path.join(settings.TEXT_ROOT, filename)
+        path = os.path.join(settings.BIBLE_TEXT_ROOT, filename)
         with open(path, encoding='windows-1255') as file:
             text = file.read()
         text = text.replace('<BR>', '')
