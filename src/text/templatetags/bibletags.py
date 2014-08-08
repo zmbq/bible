@@ -1,4 +1,5 @@
 from django import template
+from django.template.defaultfilters import stringfilter
 
 __author__ = 'zmbq'
 
@@ -40,3 +41,21 @@ def heb_num(num):
         text += _ones[num - 1]
 
     return text
+
+@register.filter
+@stringfilter
+def heb_to_num(heb):
+    num = 0
+    for let in heb:
+        if let in ('"', "'"):
+            continue
+
+        if let in _hundreds:
+            num += 100 * (1 + _hundreds.index(let))
+        elif let in _tens:
+            num += 10 * (1 + _tens.index(let))
+        elif let in _ones:
+            num += 1 + _ones.index(let)
+        else:
+            raise ValueError("Unexpected letter '%s'" % let)
+    return num
