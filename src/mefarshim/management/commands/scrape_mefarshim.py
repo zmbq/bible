@@ -19,7 +19,7 @@ class Command(NoArgsCommand):
     help = 'Scrape all mefarshim from Wikitext'
 
     option_list = NoArgsCommand.option_list + (
-        make_option('-e', '--everything', action='store_true', dest='all', default=False,
+        make_option('-e', '--everything', action='store_true', dest='eve', default=False,
                     help='Scrape everything, not just what we need'),
     )
 
