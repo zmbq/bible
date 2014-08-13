@@ -1,4 +1,29 @@
 {% extends "base_chapter.html" %}
+{% load bibletags %}
 
 {% block body %}
+<table class="table">
+{% for verse in verses %}
+    <tr>
+        <td class="verse-number">
+            ({{ verse.number | heb_num }})
+        </td>
+        <td width="50%">
+            <span class="verse">{{ verse.display_text }}</span>
+        </td>
+        <td>
+        {% for perush in verse.perushim.all %}
+            <div class="perush-div">
+                <button class="btn btn-link parshan" data-toggle="collapse" data-target="#perush-{{ verse.number }}-{{ perush.parshan.id }}">
+                    {{ perush.parshan.name }}&#8230;
+                </button>
+                <div id="perush-{{ verse.number }}-{{ perush.parshan.id }}" class="collapse out perush">
+                    {{ perush.perush |safe }}
+                </div>
+            </div>
+        {% endfor %}
+        </td>
+    </tr>
+{% endfor %}
+</table>
 {% endblock %}

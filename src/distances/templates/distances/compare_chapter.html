@@ -7,7 +7,7 @@
 {% for verse in verses %}
     <tr>
         <td class="verse-number">
-            {{ verse.number | heb_num }}
+            ({{ verse.number | heb_num }})
         </td>
         <td width="50%">
             <span class="verse">{{ verse.display_text }}</span>
