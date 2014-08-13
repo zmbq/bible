@@ -46,6 +46,8 @@ class Command(NoArgsCommand):
 
         def get_link_data(link, text):
             words = text.split()
+            if not words:
+                return None
             book_name = WIKI_NAMES.get(words[0], words[0])
             if book_name in ('להלן', 'לקמן',):
                 book_name = self.current_verse.book.name
@@ -56,10 +58,10 @@ class Command(NoArgsCommand):
                     return self.last_link_data
                 else:
                     book_name = self.last_link_data['book'].name
-            if book_name in ['שמואל', 'מלכים', 'שיר']:
+            if book_name in ['שמואל', 'מלכים', 'שיר'] and len(words)>=2:
                 book_name += ' ' + words[1]
                 words = [book_name] + words[2:]
-            elif book_name=='דברי':
+            elif book_name=='דברי' and len(words)>=3:
                 book_name += ' ' + words[1] + ' ' + words[2]
                 words = [book_name] + words[3:]
             try:
@@ -115,7 +117,7 @@ class Command(NoArgsCommand):
 
         soup = BeautifulSoup(html)
         for link in soup.find_all("a"):
-            if link.has_key('title'):
+            if link.has_attr('title'):
                 data = get_link_data(link, link['title'].strip())
             else:
                 data = None
