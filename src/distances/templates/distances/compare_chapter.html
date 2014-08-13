@@ -10,12 +10,12 @@
             {{ verse.number | heb_num }}
         </td>
         <td width="50%">
-            <span class="verse">{{ verse.vowel_text }}</span>
+            <span class="verse">{{ verse.display_text }}</span>
         </td>
         <td width="40%">
             {% if verse.similarity %}
                 <span class="verse-small {{ verse.similarity.certainty }}">
-                    {{ verse.similarity.verse2.vowel_text }}
+                    {{ verse.similarity.verse2.display_text }}
                 </span>
             {% else %}
                 &nbsp;

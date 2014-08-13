@@ -170,6 +170,16 @@ class Command(NoArgsCommand):
             self.save_perush(title, verse, perush)
             done.add(title)
 
+    def load_cantillation(self, verse, soup):
+        verse.cantillation_text = None
+        title = soup.find(name='small', text='עם טעמים:')
+        if title:
+            span = title.find_next('span')
+            if span:
+                verse.cantillation_text = span.getText()
+        verse.save()
+
+
 
     def get_verse(self, fullname):
         # Full name is .../book_name/chapter_verse.html
@@ -199,6 +209,7 @@ class Command(NoArgsCommand):
         soup = BeautifulSoup(data)
         self.stdout.write('%s...' % self.current_verse, ending='')
         self.stdout.flush()
+        self.load_cantillation(self.current_verse, soup)
         self.load_mefarshim(self.current_verse, soup)
         self.stdout.write('')
         self.stdout.flush()

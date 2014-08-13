@@ -15,6 +15,11 @@ class Verse(models.Model):
     number = models.IntegerField()
     vowel_text = models.CharField(max_length=1024)
     plain_text = models.CharField(max_length=1024)
+    cantillation_text = models.CharField(max_length=1024, null=True)
+
+    @property
+    def display_text(self):
+        return self.cantillation_text or self.vowel_text or self.plain_text
 
     @property
     def hebrew_number(self):
