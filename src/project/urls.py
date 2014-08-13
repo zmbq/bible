@@ -1,11 +1,8 @@
-from django.conf.urls import patterns, include, url
-import text.views, distances.views
+from django.conf.urls import patterns, url
+from distances.views import DistanceView
+from mefarshim.views import MefarshimView
 
 urlpatterns = patterns('',
-    # Examples:
-    # url(r'^$', 'src.views.home', name='home'),
-    # url(r'^blog/', include('blog.urls')),
-
-    url(r'^read/(?P<book>\d\d.?)/(?P<chapter>\d+)$', distances.views.compare_chapter),
-    url(r'^$', text.views.default),
+    url(r'^compare/(?P<book>\d\d.?)/(?P<chapter>\d+)$', DistanceView.as_view(), name=DistanceView.view_name),
+    url(r'^gedolot/(?P<book>\d\d.?)/(?P<chapter>\d+)$', MefarshimView.as_view(), name=MefarshimView.view_name),
 )
