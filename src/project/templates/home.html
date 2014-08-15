@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}
+התנ"ך
+{% endblock %}
+
+{% block nav_title %}
+התנ"ך
+{% endblock %}
+
+{% block body %}
+    <div class="jumbotron">
+        <h1>אתר עזרי תנ"ך</h1>
+        <p>באתר זה ניתן למצוא עזרים שונים שמועילים לי בקריאת התנ"ך. אני מקווה שהם יועילו גם לאחרים.</p>
+        <p>אשמח לקבל תגובות, רעיונות או כל הערה שהיא.</p>
+    </div>
+    <div class="row">
+        <div class="col-sm-6 col-md-6">
+            <h3>
+                <a href="{% url "start_compare" %}">השוואת פסוקים</a>
+            </h3>
+            <h4>מפעל המקבילות הקטן שלי. מראה מקבילות ליד הפסוקים.</h4>
+            <a href="{% url "start_compare" %}" class="btn btn-primary" type="button">כניסה</a>
+        </div>
+        <div class="col-sm-6 col-md-6">
+            <h3>
+                <a href="{%  url "start_gedolot" %}">מקראות גדולות</a>
+            </h3>
+            <h4>מקראות גדולות נוחות לקריאה</h4>
+            <a href="{% url "start_gedolot" %}" class="btn btn-primary" type="button">כניסה</a>
+        </div>
+    </div>
+{% endblock %}

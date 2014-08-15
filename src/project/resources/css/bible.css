@@ -33,6 +33,10 @@ div.body {
     vertical-align: 9%;
 }
 
+.header-dropdown {
+    font-size: 125%;
+}
+
 .columny{
     -moz-column-count:2; /* Firefox */
     -webkit-column-count:2; /* Safari and Chrome */
