@@ -13,6 +13,7 @@
         <h1>אתר עזרי תנ"ך</h1>
         <p>באתר זה ניתן למצוא עזרים שונים שמועילים לי בקריאת התנ"ך. אני מקווה שהם יועילו גם לאחרים.</p>
         <p>אשמח לקבל תגובות, רעיונות או כל הערה שהיא.</p>
+        <a class="btn btn-primary" type="button" href="mailto:itay@zmbq.com">יצירת קשר</a>
     </div>
     <div class="row">
         <div class="col-sm-6 col-md-6">
@@ -30,4 +31,19 @@
             <a href="{% url "start_gedolot" %}" class="btn btn-primary" type="button">כניסה</a>
         </div>
     </div>
+{% endblock %}
+
+{% block additional_scripts %}
+    <script src="https://squaresend.com/squaresend.js"></script>
+    <script>
+        sqs_title = "יצירת קשר";
+        sqs_success = "ההודעה נשלחה בהצלחה"
+        sqs_label_subject = "נושא"
+        sqs_label_message = "הודעה"
+        sqs_label_name = "שם"
+        sqs_label_email = "Email"
+        sqs_label_submit = "שליחה"
+
+        sqs_css = "html { direction: rtl; }";
+    </script>
 {% endblock %}
