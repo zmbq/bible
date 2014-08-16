@@ -47,7 +47,7 @@ class ChapterView(View, ContextMixin):
     def get(self, request, *args, **kwargs):
         self.book = get_object_or_404(Book, mamre_code=kwargs['book'])
         self.chapter = int(kwargs['chapter'])
-        self.verses = Verse.objects.filter(book=self.book, chapter=self.chapter)
+        self.verses = Verse.objects.filter(book=self.book, chapter=self.chapter).order_by('number')
 
         self.augment_verses()
         context = self.get_context_data()
