@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}
 התנ"ך
@@ -44,6 +45,20 @@
         sqs_label_email = "Email"
         sqs_label_submit = "שליחה"
 
-        sqs_css = "html { direction: rtl; }";
+        sqs_css = " \
+            html { \
+                direction: rtl; \
+            } \
+            .top strong { \
+                float: right !important; \
+            } \
+\
+            .closer { \
+                float: left !important; \
+                text-indent: -5000px;\
+                background: url(\"{% static "images/close-icon.png" %}\") no-repeat right top; \
+                height: 24px; \
+                width: 24px; \
+            }";
     </script>
 {% endblock %}
