@@ -12,7 +12,9 @@ __author__ = 'zmbq'
 WIKI_NAMES = {'תהלים': 'תהילים',
               'דה״י א': 'דברי הימים א',
               'דה״י ב': 'דברי הימים ב',
-              'ישעיה': 'ישעיהו',}
+              'ישעיה': 'ישעיהו',
+              'ירמיה': 'ירמיהו',
+}
 
 BOOKS = {book.name: book for book in Book.objects.all()}
 
@@ -40,6 +42,7 @@ def sanitize_links(html):
         elif book_name == 'דברי' and len(parts) > 2:
             book_name += ' ' + parts[1] + ' ' + parts[2]
             parts = [book_name] + parts[3:]
+        book_name = WIKI_NAMES.get(book_name, book_name)
         try:
             book = BOOKS[book_name]
         except KeyError:
@@ -101,9 +104,11 @@ def sanitize_links(html):
         if link_type==DELETABLE_LINK:
             return soup.new_string(old_link.getText())
         if link_type==RELATIVE_LINK:
-            extra = 'http://wikisource.org%s' % extra
+            extra = 'http://he.wikisource.org%s' % extra
         if link_type in (RELATIVE_LINK, ABSOLUTE_LINK):
-            return soup.new_tag(name='a', href=extra, target='gedolot_external')
+            tag = soup.new_tag(name='a', href=extra, target='gedolot_external')
+            tag.contents.append(soup.new_string(old_link.getText()))
+            return tag
 
         # VERSE_LINK, then
         url = reverse(MefarshimView.view_name, kwargs={'book': extra[0].mamre_code, 'chapter': extra[1] or 1})
