@@ -50,3 +50,11 @@ div.body {
     column-count:3;
     width: 100px;
 }
+
+/* Fix anchor issues, see here: http://stackoverflow.com/a/13184714/871910 */
+a.verse-anchor {
+    display: block;
+    position: relative;
+    top: -60px;
+    visibility: hidden;
+}

@@ -5,7 +5,8 @@
 <table class="table">
 {% for verse in verses %}
     <tr>
-        <td class="verse-number">
+        <td class="verse-number" width="20px">
+            <a class="verse-anchor" name="{{ verse.number | heb_num }}"></a>
             ({{ verse.number | heb_num }})
         </td>
         <td width="50%">
