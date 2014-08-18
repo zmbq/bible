@@ -33,6 +33,8 @@ def sanitize_links(html):
         """
         if url[:6]!='/wiki/':
             raise ValueError("Illegal verse link - no /wiki/ prefix")
+        if url[6:14]=='קטגוריה:': # It appears in some links, and has no meaning to us
+            url = '/wiki/' + url[14:]
         parts = url[6:].split('_')
         book_name = parts[0]
         if parts[0] in ['שמואל', 'מלכים', 'שיר'] and len(parts) > 1:
