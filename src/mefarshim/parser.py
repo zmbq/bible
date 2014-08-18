@@ -1,4 +1,5 @@
 """ Parse the Mefarshim HTML and do something with it """
+from logging import getLogger
 from urllib.parse import unquote
 from bs4 import NavigableString, BeautifulSoup, Comment
 from django.core.urlresolvers import reverse
@@ -24,18 +25,14 @@ def sanitize_links(html):
     3. Relative links are made absolute - pointing to the wiki-source site, and opening in a new frame.
     """
 
-    def parse_verse_link(url):
+    def parse_verse_ref(text):
         """
-        Parses a link to a verse: /wiki/book_chapter_verse , with chapter and verse being optional, and book
-        possibly containing other _ (for shmuel, melachim, shir hashirim and divrey hayamim).
-
-        Returns (book, chapter, verse), or raises an exception if this is not a valid verse link
+        Parses a  verse ref (book_chapter_verse) to a (book, chapter, verse) tuple. Sometimes the the chapter and
+        verse are missing from the text. Some book names may contain _
+        :param text: The text to parse
+        :return: (book, chapter, verse). Raises a ValueError if the text isn't legal
         """
-        if url[:6]!='/wiki/':
-            raise ValueError("Illegal verse link - no /wiki/ prefix")
-        if url[6:14]=='קטגוריה:': # It appears in some links, and has no meaning to us
-            url = '/wiki/' + url[14:]
-        parts = url[6:].split('_')
+        parts = text.split('_')
         book_name = parts[0]
         if parts[0] in ['שמואל', 'מלכים', 'שיר'] and len(parts) > 1:
             book_name = book_name + ' ' + parts[1]
@@ -62,6 +59,24 @@ def sanitize_links(html):
                 raise ValueError("Illegal verse %s in chapter %s of book %s" % (parts[2], parts[1], book))
         return book, chapter, verse
 
+    def parse_verse_link(url):
+        """
+        Parses a link to a verse:
+            /wiki/book_chapter_verse
+            /w/index.php?title=book_chapter_verse\&...
+        """
+        if url[:6]=='/wiki/':
+            if url[6:14]=='קטגוריה:': # It appears in some links, and has no meaning to us
+                return parse_verse_ref(url[14:])
+            return parse_verse_ref(url[6:])
+        if url[:19]=='/w/index.php?title=':
+            title_end = url.find('&')
+            if title_end==-1:
+                title_end = len(url)
+            text = url[19:title_end]
+            return parse_verse_ref(text)
+
+
     ABSOLUTE_LINK = 0
     VERSE_LINK = 1
     RELATIVE_LINK = 2
@@ -72,13 +87,13 @@ def sanitize_links(html):
         url = unquote(url)
         if url[:5] == 'http:':
             return ABSOLUTE_LINK, url
-        if 'action=edit' in url:
-            return DELETABLE_LINK, url
         try:
             book, chapter, verse = parse_verse_link(url)
             return VERSE_LINK, (book, chapter, verse)
         except:
             pass
+        if 'action=edit' in url:
+            return DELETABLE_LINK, url
         return RELATIVE_LINK, url
 
     def modify_link(old_link):
