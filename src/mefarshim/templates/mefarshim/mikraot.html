@@ -14,7 +14,7 @@
                 <span class="verse">{{ verse.display_text }}</span>
             </div>
             {% if verse.perushim.all %}
-            <div class="row">
+            <div class="row perushim-div">
                 <div class="btn-group" data-toggle="buttons">
                     {% for perush in verse.perushim.all reversed %}
                     <label class="btn btn-sm btn-default">
