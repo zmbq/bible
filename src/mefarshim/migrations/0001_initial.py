@@ -7,15 +7,16 @@ from django.db import models, migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('text', '0001_initial'),
+        ('text', '0002_verse_cantillation_text'),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Parshan',
+            name='Mefaresh',
             fields=[
-                ('id', models.AutoField(auto_created=True, serialize=False, primary_key=True, verbose_name='ID')),
-                ('name', models.CharField(max_length=40)),
+                ('id', models.AutoField(auto_created=True, primary_key=True, verbose_name='ID', serialize=False)),
+                ('name', models.CharField(unique=True, max_length=40)),
+                ('order', models.IntegerField(unique=True)),
             ],
             options={
             },
@@ -24,9 +25,9 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='Perush',
             fields=[
-                ('id', models.AutoField(auto_created=True, serialize=False, primary_key=True, verbose_name='ID')),
+                ('id', models.AutoField(auto_created=True, primary_key=True, verbose_name='ID', serialize=False)),
                 ('perush', models.TextField()),
-                ('parshan', models.ForeignKey(to='mefarshim.Parshan')),
+                ('mefaresh', models.ForeignKey(to='mefarshim.Mefaresh')),
                 ('verse', models.ForeignKey(to='text.Verse')),
             ],
             options={
@@ -35,6 +36,6 @@ class Migration(migrations.Migration):
         ),
         migrations.AlterUniqueTogether(
             name='perush',
-            unique_together=set([('parshan', 'verse')]),
+            unique_together=set([('mefaresh', 'verse')]),
         ),
     ]

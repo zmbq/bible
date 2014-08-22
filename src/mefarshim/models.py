@@ -2,13 +2,14 @@ from django.db import models
 from text.models import Verse
 
 
-class Parshan(models.Model):
-    name = models.CharField(max_length=40)
+class Mefaresh(models.Model):
+    name = models.CharField(max_length=40, unique=True)
+    order = models.IntegerField(unique=True)  # Order of appearance
 
 class Perush(models.Model):
-    parshan = models.ForeignKey(Parshan)
-    verse = models.ForeignKey(Verse, related_name='perushim')
+    mefaresh = models.ForeignKey(Mefaresh)
+    verse = models.ForeignKey(Verse, related_name='-')
     perush = models.TextField()
 
     class Meta:
-        unique_together = ('parshan', 'verse',)
+        unique_together = ('mefaresh', 'verse',)

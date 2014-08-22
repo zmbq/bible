@@ -3,16 +3,159 @@ import tarfile
 from io import StringIO
 from django.core.management.base import NoArgsCommand, CommandError
 from django.db import transaction
-from mefarshim.models import Perush, Parshan
+from mefarshim.models import Perush, Mefaresh
 import os
 from mefarshim.parser import sanitize_links
 from text.models import Book, Verse
-from bs4 import BeautifulSoup, NavigableString, Comment
-from text.templatetags.bibletags import heb_to_num
+from bs4 import BeautifulSoup, Comment
 
 __author__ = 'zmbq'
 
+parsers = {}
 mefarshim = {}
+
+stdout = None
+stderr = None
+
+class Parser:
+    def create_perush(self, verse, mefaresh_name, htmlIO):
+        try:
+            mefaresh = mefarshim[mefaresh_name]
+        except KeyError:
+            raise ValueError("Can't find Mefaresh %s" % mefaresh_name)
+        perush = Perush(mefaresh=mefaresh, verse=verse, perush=htmlIO.getvalue())
+        return perush
+
+    def gather_until(self, current, until_tags, output):
+        while current and not current.name in until_tags:
+            output.write(current.prettify())
+            current = current.nextSibling
+        return current
+
+class StandardParser(Parser):
+    def __init__(self, name):
+        self.name = name
+
+    def parse(self, header, verse):
+        html = StringIO()
+        tag = header.find_next('div')
+        tag = tag.find_next_sibling('p')
+        self.gather_until(tag, ('div',), html)
+        yield self.create_perush(verse, self.name, html)
+
+class RashiParser(Parser):
+    def parse(self, header, verse):
+        html = StringIO()
+        tag = header.find_next('div')
+        tag = tag.find_next_sibling('p')
+        tag = self.gather_until(tag, ('div',), html)
+        yield self.create_perush(verse, 'רש"י', html)
+
+        # Siftey Hahamim is after Rashi, in a specific div:
+        # <div class="NavFrame">
+        #    <div class="NavHead" />
+        #    <div class='NavContent">
+        #        <h3>...</h3> (Title - siftey hahamim)
+        #        <div...>...</div> (Wiki edit text)
+        #        <p>...</p>    (The perush itself)
+        #        <p>...</p>
+        #        etc...
+        if not tag:
+            return
+        try:
+            if not 'NavFrame' in tag['class']:
+                return
+        except KeyError:
+            return
+
+        nav_content = tag.find('div', class_='NavContent')
+        if nav_content:
+            # Content is <h3>siftey hahamic</h3><div>edit-wiki</div><p>text</p><p>...
+            start = nav_content.find('h3').find_next_sibling('div').find_next_sibling('p') # Move to the <p>
+            html = StringIO()
+            self.gather_until(start, ('div',), html)
+            yield self.create_perush(verse, 'שפתי חכמים', html)
+
+
+class MalbimParser(Parser):
+    def parse(self, header, verse):
+        html = StringIO()
+        tag = header.find_next('div').find_next_sibling('p')
+        tag = self.gather_until(tag, ('div',), html)
+
+        # The Malbim also has a Bior Milot - which is part of the perush. Allow it
+        if tag:
+            subheader = tag.find_next('span')
+            if subheader.getText()=='ביאור המילות':
+                html.write(tag.prettify())
+                tag = tag.nextSibling
+                self.gather_until(tag, ('div', ), html)
+
+        yield self.create_perush(verse, 'מלבי"ם', html)
+
+class MetsudotParser(Parser):
+    def parse(self, header, verse):
+        mefaresh_start = header.find_next('h3')
+        while mefaresh_start and mefaresh_start.name=='h3':
+            span = mefaresh_start.find('span')
+            if not span:  # Something is fishy here
+                stderr.write('Malformed Metsudot in %s' % verse)
+                return
+            mefaresh_name = mefaresh_start.find('span').getText()
+            perush_start = mefaresh_start.nextSibling;
+            html = StringIO()
+            self.gather_until(perush_start, ('h3', 'div'), html)
+            yield self.create_perush(verse, mefaresh_name, html)
+            mefaresh_start = mefaresh_start.nextSibling
+            while mefaresh_start and not mefaresh_start.name in ('h3', 'div'):
+                mefaresh_start = mefaresh_start.nextSibling
+            # Start over with the next mtsuda
+
+def init_mefarshim():
+    def add(name, parser=None, *names):
+        nonlocal count
+        if not parser:
+            parser = StandardParser(name)
+        parsers[name] = parser
+
+        if not names:
+            names = [name]
+        for name in names:
+            if name in mefarshim: # Two parses may process the same mefaresh
+                continue
+            mefaresh = Mefaresh(name=name, order=count)
+            count+=1
+            mefaresh.save()
+            mefarshim[name] = mefaresh
+
+    count = 0
+    Mefaresh.objects.all().delete()
+    add('רש"י', RashiParser(), 'רש"י', 'שפתי חכמים')
+    add('רמב"ן')
+    add('אבן עזרא')
+    add('רשב"ם')
+    add('כלי יקר')
+    add('אור החיים')
+    add('ספורנו')
+    add('תולדות אהרן')
+    add('רד"ק')
+    add('רלב"ג')
+    add('רבינו בחיי בן אשר')
+    add('ילקוט שמעוני')
+    add('בעל הטורים')
+    add('מלבי"ם', MalbimParser(), 'מלבי"ם')
+    add('מדרש מכילתא')
+    add('מדרש ספרא')
+    add('מדרש ספרי')
+    add('מדרש רבה')
+    add('דון יצחק אברבנאל')
+    add('העמק דבר')
+
+
+    # The Metsudot - sometimes appearing under the title Metsudot, and sometime (Tehilim 107 23-24)
+    add('מצודות', MetsudotParser(), 'מצודת דוד', 'מצודת ציון')
+    add('מצודת דוד')
+    add('מצודת ציון')
 
 class Command(NoArgsCommand):
     help = "Load all Mefarshim data to the database"
@@ -24,47 +167,37 @@ class Command(NoArgsCommand):
 
     def delete_all(self):
         Perush.objects.all().delete()
-        Parshan.objects.all().delete()
-
-    def save_perush(self, name, verse, perush):
-        parshan = mefarshim.get(name, None)
-        if not parshan:
-            parshan = Parshan(name=name)
-            parshan.save()
-            mefarshim[name] = parshan
-
-        perush = Perush(parshan=parshan, verse=verse, perush=perush)
-        perush.save()
+        Mefaresh.objects.all().delete()
 
     def remove_comments(self, soup):
         # From here: http://stackoverflow.com/a/3507360/871910
         comments = soup.findAll(text=lambda text:isinstance(text, Comment))
         [comment.extract() for comment in comments]
 
-    @transaction.atomic
     def load_mefarshim(self, verse, soup):
         headers = soup.find_all('span', class_='mw-headline')
-        done = {'מקרא', 'תרגום', 'מצודות'}
+        ignore = {'מקרא', 'תרגום'}
+        done = set()
         for header in headers:
-            if header.parent.name not in ('h2', 'h3'): # Sometimes the span is in a hidden h1 tag
+            if header.parent.name not in ('h2'): # Sometimes the span is in a hidden h1 tag
                 continue
 
             title = header.next.getText().strip()
-            if title in done:
+            if title in ignore:
                 continue
 
-            tag = header.find_next('div')
-            tag = tag.find_next_sibling('p')
-            perush = StringIO('<div class="perush">\n')
-            while tag and tag.name!='div':
-                perush.write(tag.prettify())
-                tag = tag.nextSibling
-            perush.write('\n</div>')
+            parser = parsers.get(title, None)
+            if not parser:
+                stderr.write("Can't find parser for %s" % title)
+                continue
 
-            perush = sanitize_links(perush.getvalue())
-
-            self.save_perush(title, verse, perush)
-            done.add(title)
+            for perush in parser.parse(header, verse) or []:
+                if perush.mefaresh in done:
+                    stderr.write('Mefaresh %s appears twice in %s' % (perush.mefaresh.name, verse))
+                    continue
+                perush.perush = sanitize_links(perush.perush)
+                perush.save()
+                done.add(perush.mefaresh)
 
     def load_cantillation(self, verse, soup):
         verse.cantillation_text = None
@@ -89,7 +222,10 @@ class Command(NoArgsCommand):
 
         parts = basename.split('_')
         chapter, number = int(parts[0]), int(parts[1])
-        book = Book.objects.get(name=book_dir)
+        try:
+            book = Book.objects.get(name=book_dir)
+        except Book.DoesNotExist:
+            raise ValueError("Can't locate book %s" % book_dir)
         return Verse.objects.get(book=book, chapter=chapter, number=number)
 
 
@@ -112,6 +248,11 @@ class Command(NoArgsCommand):
         self.stdout.flush()
 
     def handle_noargs(self, **options):
+        global stdout, stderr
+        stdout = self.stdout
+        stderr = self.stderr
+
+        init_mefarshim()
         if not options['archive'] and not options['file'] or \
             options['archive'] and options['file']:
             raise CommandError("Please specify either --archive or --file")
@@ -123,7 +264,6 @@ class Command(NoArgsCommand):
 
         if options['archive']:
             with tarfile.open(options['archive']) as tar:
-                self.delete_all()
                 while True:
                     next = tar.next()
                     if not next:
@@ -134,5 +274,4 @@ class Command(NoArgsCommand):
                     self.load_stream(next.name, stream)
         else:
             with open(options['file'], 'rb') as stream:
-                self.delete_all()
                 self.load_stream(options['file'], stream)
