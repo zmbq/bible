@@ -1,67 +1,85 @@
+from collections import namedtuple
 from django.core.management.base import NoArgsCommand, CommandError
 from django.db import transaction
-from text.models import ParashaSection, Parasha, Verse
+from text.models import ParashaSection, Parasha, Verse, Book
 
 __author__ = 'zmbq'
 
 
 # List of parshiot. Each parasha looks like this:
-#   (Name, pairing-mode (0, 1, 2),
-#       [first-first-verse, second-first-verse, third-first-verse, ... seventh-first-verse, maftir-first-verse],
-#       [haftarah-first-verse, haftara-last-verse])
+#   (Name, pairing-mode (0, 1, 2), book-name
+#       [first-start-verse, second-start-verse, ... seventh-start-verse, maftir-start-verse, mafter-end-verse],
+#       mafter-book-name, [maftir-start-verse, maftir-end-verse])
 #
-# Each verse is a tuple: (book-mamre-code, chapter number, verse number)
-#
-# The maftir of each parasha ends at the first of the next parasha, or at the end of the book if there's no next parasha
-#
-# Each parasha is checked to make sure it's in one book. The haftara is also checked to be in one book
+# Each verse is two numbers (not a tuple, for ease of typing): chapter number, verse number
 
-parshiot = (('בראשית', 0,
-             [('01', 1, 1), ('01', 2, 5), ('01', 2, 9), ('01', 2, 15), ('01', 3, 2), ('01', 3, 12), ('01', 3, 19), ('01', 4, 1)],
-             [('06', 1, 1), ('06', 1, 12)]),
-)
+
+ParashaInfo = namedtuple('ParashaInfo', ['name', 'pairing', 'book', 'sections', 'haftarah_book', 'haftara'])
+parshiot = [
+    ParashaInfo('בראשית', 0,
+        'בראשית',
+        [1, 1, 2, 5, 2, 9, 2, 15, 3, 2, 3, 12, 3, 19, 4, 1, 6, 8],
+        'ישעיהו', [42, 5, 43, 10],
+)]
 
 
 class Command(NoArgsCommand):
     help = 'Set up the parshiot in the database'
 
-    def load_verse(self, tuple):
-        return Verse.objects.get(book__mamre_code=tuple[0], chapter=tuple[1], number=tuple[2])
-
     def check_verses(self, verses, num_expected):
         """
-        Make sure all verses are from the same book, and are ordered correctly
+        Check that there are num_expected verses, which are ordered correctly
         """
-        if len(verses)!=num_expected:
-            raise ValueError("Expected %d verses and not %d" % (num_expected, len(verses)))
-        book = verses[0][0]
-        chapter = 0
-        number = 0
-        for verse in verses:
-            if verse[0]!=book:
-                raise ValueError("Only one book is allowed")
-            if verse[1] < chapter:
-                raise ValueError("Verses not ordered properly")
-            if verse[1]==chapter and verse[2] <= number:
-                raise ValueError("Verses not ordered properly")
-            chapter = verse[1]
-            number = verse[2]
+        if len(verses)!=num_expected * 2:
+            raise ValueError("Expected %d verses (%d elements) and not %d elements" % (num_expected, num_expected*2, len(verses)))
 
-    def add_parasha(self, parasha, next_parasha):
-        name = parasha[0]
-        pairing = parasha[1]
-        if pairing not in [0,1,2]:
-            raise ValueError("Illegal pairing - %s is not 0, 1 or 2" % pairing)
-        try:
-            self.check_verses(parasha[2], 8)
-        except ValueError as ve:
-            raise ValueError("Bad list of section verses: %s" % ve)
-        try:
-            self.check_verses(parasha[3], 2)
-        except ValueError as ve:
-            raise ValueError("Bad list of haftarah verses: %s" % ve)
+        past_chapter, past_number = 0, 0
+        for i in range(0, len(verses), 2):
+            chapter, number = verses[i], verses[i+1]
+            if chapter < past_chapter or chapter==past_chapter and number <= past_number:
+                raise ValueError("Verses out of order")
 
+    def load_verses(self, book, verse_indices):
+        if len(verse_indices) % 2 != 0:
+            raise ValueError("Expected an even number of verse elements")
+        if not len(verse_indices):
+            raise ValueError("No verses supplied")
+        verses = []
+        for i in range(0, len(verse_indices), 2):
+            verses.append(Verse.objects.get(book=book, chapter=verse_indices[i], number=verse_indices[i+1]))
+        return verses
 
+    @transaction.atomic
+    def add_parasha(self, parasha):
+        p = Parasha()
+        p.name = parasha.name
+        p.pairing = parasha.pairing
+        if p.pairing not in [0,1,2]:
+            raise ValueError("Illegal pairing - %s is not 0, 1 or 2" % p.pairing)
+        p.book = Book.objects.get(name=parasha.book)
+
+        self.check_verses(parasha.sections, 9)
+        section_verses = self.load_verses(p.book, parasha.sections)
+        haftara_book = Book.objects.get(name=parasha.haftarah_book)
+        self.check_verses(parasha.haftara, 2)
+        haftara_verses = self.load_verses(haftara_book, parasha.haftara)
+
+        # Everything has been loaded properly, time to save data to the database
+        # We are running under a transaction, so no worries about partial updates
+        p.save()
+        # Sections
+        for i in range(7):
+            section = ParashaSection(parasha=p,
+                                     section = str(i+1),
+                                     first_verse=section_verses[i],
+                                     last_verse=section_verses[i+1].get_prev())
+            section.save()
+        section = ParashaSection(parasha=p, section='8', first_verse=section_verses[7], last_verse=section_verses[8])
+        section.save()
+
+        # Haftara
+        section = ParashaSection(parasha=p, section='H', first_verse=haftara_verses[0], last_verse=haftara_verses[1])
+        section.save()
 
 
     @transaction.atomic
@@ -69,10 +87,8 @@ class Command(NoArgsCommand):
         ParashaSection.objects.all().delete()
         Parasha.objects.all().delete()
 
-        for i in range(len(parshiot)):
-            parasha = parshiot[i]
-            next_parasha = parshiot[i+1] if i < len(parshiot)-1 else None
+        for parasha in parshiot:
             try:
-                self.add_parasha(parasha, next_parasha)
+                self.add_parasha(parasha)
             except Exception as ex:
-                raise CommandError("Can't handle parasha %s: %s" % (parasha[0], ex))
+                raise CommandError("Can't handle parasha %s: %s" % (parasha.book, ex), ex)

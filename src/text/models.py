@@ -76,7 +76,7 @@ PARASHA_SECTIONS = (('1', 'ראשון'),
                     ('6', 'שישי'),
                     ('7', 'שביעי'),
                     ('8', 'מפטיר'),
-                    ('N', 'הפטרה'))
+                    ('H', 'הפטרה'))
 
 class ParashaSection(models.Model):
     parasha = models.ForeignKey(Parasha, related_name='sections')
