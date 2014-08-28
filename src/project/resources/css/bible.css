@@ -11,7 +11,7 @@ div.body {
 tr.parasha-section > td {
     font-family: david;
     font-size: 120%;
-    background-color: rgb(240,240,240);
+    background-color: #f8f8f8;
     text-align: justify;
     padding-top: 15px !important;
     padding-bottom: 15px !important;
