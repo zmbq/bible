@@ -8,6 +8,15 @@ div.body {
     text-align: justify;
 }
 
+tr.parasha-section > td {
+    font-family: david;
+    font-size: 120%;
+    background-color: rgb(240,240,240);
+    text-align: justify;
+    padding-top: 15px !important;
+    padding-bottom: 15px !important;
+}
+
 .verse-number {
     vertical-align: 9%;
 }

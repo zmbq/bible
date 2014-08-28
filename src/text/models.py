@@ -57,7 +57,7 @@ class Verse(models.Model):
 
 class Parasha(models.Model):
     name = models.CharField(max_length=40, unique=True)
-    book = models.ForeignKey(Book, related_name='parshiot')
+    book = models.ForeignKey(Book, related_name='parashot')
     pairing = models.IntegerField()  # 0 - No pair, 1 - First in pair, 2 - Second in pair
 
     @property
@@ -78,8 +78,14 @@ PARASHA_SECTIONS = (('1', 'ראשון'),
                     ('8', 'מפטיר'),
                     ('H', 'הפטרה'))
 
+SECTION_DICT = dict(PARASHA_SECTIONS)
+
 class ParashaSection(models.Model):
     parasha = models.ForeignKey(Parasha, related_name='sections')
     section = models.CharField(max_length=1, choices=PARASHA_SECTIONS)
     first_verse = models.ForeignKey(Verse, related_name='+')
     last_verse = models.ForeignKey(Verse, related_name='+')
+
+    @property
+    def name(self):
+        return SECTION_DICT[self.section]

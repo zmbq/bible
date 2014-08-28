@@ -1,0 +1,65 @@
+{% extends "base_chapter.html" %}
+{% load bibletags %}
+
+{% block body %}
+<table class="table">
+{% for section in sections %}
+    <tr class="parasha-section">
+        <td></td>
+        <td>{{ section.name }}</td>
+    </tr>
+    {% for verse in section.verses %}
+        <tr>
+            <td class="verse-number" width="80px">
+                (
+                {{ verse.chapter | heb_num }}
+                {{ verse.number | heb_num }}
+                )
+            </td>
+            <td>
+                <div class="row">
+                    <span class="verse">{{ verse.display_text }}</span>
+                </div>
+                {% if verse.perushim.all %}
+                <div class="row perushim-div">
+                    <div class="btn-group" data-toggle="buttons">
+                        {% for perush in verse.perushim.all reversed %}
+                        <label class="btn btn-sm btn-default">
+                            <input type="checkbox" class="mefaresh-toggle" data-target="perush-{{ perush.id }}">{{ perush.mefaresh.name }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% for perush in verse.perushim.all %}
+                        <div class="perush-div">
+                            <div id="perush-{{ perush.id }}" class="collapse out perush">
+                                <div class="perush-title">
+                                    <h3>{{ perush.mefaresh.name }}</h3>
+                                </div>
+                                <div class="perush-content">
+                                    {{ perush.perush |safe }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+{% endfor %}
+</table>
+{% endblock %}
+
+{% block additional_scripts %}
+<script type="text/javascript">
+$(function() {
+    toggles = $(".mefaresh-toggle");
+    $(".mefaresh-toggle").change(function() {
+        checked = this.checked
+        target_id = $(this).attr('data-target')
+        target = $("#" + target_id)
+        target.collapse(checked ? 'show' : 'hide');
+    });
+});
+</script>
+{% endblock %}

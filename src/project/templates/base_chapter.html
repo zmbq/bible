@@ -3,6 +3,7 @@
 {% block navbar %}
     <div class="collapse navbar-collapse navbar-right">
         <ul class="nav navbar-nav">
+            {% if chapters %}
             <li class="dropdown header-dropdown">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ chapter_heb }}<span class="caret"></span></a>
                 <ul class="dropdown-menu columny-narrow" role="menu">
@@ -13,12 +14,25 @@
                     {% endfor %}
                 </ul>
             </li>
+            {% endif %}
+            {% if parashot %}
+            <li class="dropdown header-dropdown">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ parasha.name }}<span class="caret"></span></a>
+                <ul class="dropdown-menu" role="menu">
+                    {% for parasha in parashot %}
+                        <li>
+                            <a href="{{ parasha.url }}">{{ parasha.name }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </li>
+            {% endif %}
             <li class="dropdown header-dropdown">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ book.name }}<span class="caret"></span></a>
                 <ul class="dropdown-menu columny" role="menu">
                     {% for book in books %}
                         <li>
-                            <a href="{% url current_view book=book.mamre_code chapter=1 %}">
+                            <a href="{% if book.url %}{{ book.url }}{% else %}{% url current_view book=book.mamre_code chapter=1 %}{% endif %}">
                                 {{ book.name }}
                             </a>
                         </li>
@@ -28,8 +42,8 @@
         </ul>
     </div>
     <div class="navbar-header">
-        <a class="btn btn-default navbar-btn {% if prev_url %}{% else %}btn-disabled{% endif %}" href="{{ prev_url }}">הפרק הקודם</a>
-        <a class="btn btn-default navbar-brn {% if next_url %}{% else %}btn-disabled{% endif %}" href="{{ next_url }}">הפרק הבא</a>
+        <a class="btn navbar-btn btn-default {% if prev_url %}{% else %}disabled{% endif %}" href="{{ prev_url }}">הפרק הקודם</a>
+        <a class="btn navbar-btn btn-default {% if next_url %}{% else %}disabled{% endif %}" href="{{ next_url }}">הפרק הבא</a>
     </div>
 
 {% endblock %}
