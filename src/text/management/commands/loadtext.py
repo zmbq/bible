@@ -87,14 +87,15 @@ class Command(NoArgsCommand):
     def load_chapter(self, book, num):
         self.stdout.write('\n\n%s %02d\n===================\n' % (book.name, num))
         soup = BeautifulSoup(self.get_chapter_html(book, num))
-        start = soup.find('a', {'name':'1'})
-        cur = start.findNext('b') # Now we're at the <b> of the first verse
         number = 1
-        while cur:
-            if cur.name!='b':
-                raise CommandError("Out of sync!")
+        while True:
+            start = soup.find('a', {'name':str(number)})
+            if not start: # No more verses
+                break
+            cur = start.findNext('b') # Now we're at the <b> of the first verse
             verse = cur.getText().strip()
             self.stdout.write(verse)
+
             cur = cur.nextSibling
             while cur.name=='a':  # Some comments inside the text
                 cur = cur.nextSibling
@@ -110,17 +111,13 @@ class Command(NoArgsCommand):
                 else:
                     text += cur.getText().strip()
                 cur = cur.nextSibling
+
             self.stdout.write(text)
             v = Verse(book=book, chapter=num, number=number, vowel_text=text)
             v.plain_text = self.strip_vowels(v.vowel_text)
             v.save()
+
             number += 1
-
-            if not cur:
-                break
-            # Another <a name=...>
-            cur = cur.nextSibling.nextSibling
-
 
     def load_book(self, book):
         for chapter_num in range(1, 1+self.get_num_chapters(book)):
