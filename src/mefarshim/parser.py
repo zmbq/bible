@@ -34,6 +34,8 @@ def sanitize_links(html):
         :param text: The text to parse
         :return: (book, chapter, verse). Raises a ValueError if the text isn't legal
         """
+        if text[:4]=='מ"ג_':  # This is an unwanted prefix in unapproved pages
+            text = text[4:]
         parts = text.split('_')
         book_name = parts[0]
         if parts[0] in ['שמואל', 'מלכים', 'שיר'] and len(parts) > 1:

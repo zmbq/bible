@@ -39,8 +39,9 @@ class StandardParser(Parser):
     def parse(self, header, verse):
         html = StringIO()
         tag = header.find_next('div')
-        tag = tag.find_next_sibling('p')
-        self.gather_until(tag, ('div',), html)
+        while tag and tag.name not in ['p', 'dl', 'ul']:
+            tag = tag.nextSibling
+        self.gather_until(tag, ('div', 'h2',), html)
         yield self.create_perush(verse, self.name, html)
 
 class RashiParser(Parser):
@@ -111,6 +112,22 @@ class MetsudotParser(Parser):
                 mefaresh_start = mefaresh_start.nextSibling
             # Start over with the next mtsuda
 
+class StrangeFormatParser(StandardParser):
+    """ A parser for the strangley formatted pages, such as Yona 1 4
+     ( http://he.wikisource.org/wiki/%D7%9E%22%D7%92_%D7%99%D7%95%D7%A0%D7%94_%D7%90_%D7%93 )
+    """
+    def parse(self, header, verse):
+        html = StringIO()
+        tag = header
+        while tag and tag.name not in ['p', 'dl', 'ul']:
+            tag = tag.next
+        self.gather_until(tag, ('div', 'h2', 'noscript'), html)
+        try:
+            yield self.create_perush(verse, self.name, html)
+        except ValueError:  # No such mefaresh, just ignore
+            pass
+
+
 def init_mefarshim():
     def add(name, parser=None, *names):
         nonlocal count
@@ -150,7 +167,7 @@ def init_mefarshim():
     add('מדרש רבה')
     add('דון יצחק אברבנאל')
     add('העמק דבר')
-
+    add('מנחת שי')
 
     # The Metsudot - sometimes appearing under the title Metsudot, and sometime (Tehilim 107 23-24)
     add('מצודות', MetsudotParser(), 'מצודת דוד', 'מצודת ציון')
@@ -175,6 +192,9 @@ class Command(NoArgsCommand):
         [comment.extract() for comment in comments]
 
     def load_mefarshim(self, verse, soup):
+        strange_format = soup.find(name='div', id='toctitle')
+        if strange_format:
+            self.stdout.write('STRANGE ', ending='')
         headers = soup.find_all('span', class_='mw-headline')
         ignore = {'מקרא', 'תרגום'}
         done = set()
@@ -190,6 +210,10 @@ class Command(NoArgsCommand):
             if not parser:
                 stderr.write("Can't find parser for %s" % title)
                 continue
+            if strange_format:
+                # Replace with the StrangeFormatParser. Do this after getting the ordinary parser
+                # to make sure the mefaresh exists.
+                parser = StrangeFormatParser(title)
 
             for perush in parser.parse(header, verse) or []:
                 if perush.mefaresh in done:
