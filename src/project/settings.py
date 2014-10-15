@@ -49,8 +49,8 @@ WSGI_APPLICATION = 'project.wsgi.application'
 
 # Database is defined in local_settings.py
 
-MAMRE_ROOT = os.path.join(BASE_DIR, 'text/bible_text/mamre')
 MEFARSHIM_TEXT_ROOT = os.path.join(BASE_DIR, 'mefarshim/wikitext/')
+BIBLE_ROOT = os.path.join(BASE_DIR, 'text/bible_text')
 
 # Internationalization
 # https://docs.djangoproject.com/en/dev/topics/i18n/
