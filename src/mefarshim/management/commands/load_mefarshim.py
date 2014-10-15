@@ -300,7 +300,6 @@ class Command(NoArgsCommand):
         iters = 0
         if options['archive']:
             with tarfile.open(options['archive']) as tar:
-                streams = []
                 while True:
                     next = tar.next()
                     if not next:
