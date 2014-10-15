@@ -17,6 +17,7 @@ mefarshim = {}
 
 stdout = None
 stderr = None
+quiet = False
 
 class Parser:
     def create_perush(self, verse, mefaresh_name, htmlIO):
@@ -181,6 +182,8 @@ class Command(NoArgsCommand):
         make_option('-a', '--archive', action='store', help='Archive containing the Wikisource pages'),
         make_option('-f', '--file', action='store', help='Load from one file'),
         make_option('-b', '--book', action='store', help='Only process one book (use mamre_code)'),
+        make_option('-m', '--memory', action='store_true', help='Show memory usage information'),
+        make_option('-q', '--quiet', action='store_true', help="Don't show progress information"),
     )
 
     def delete_all(self):
@@ -194,7 +197,7 @@ class Command(NoArgsCommand):
 
     def load_mefarshim(self, verse, soup):
         strange_format = soup.find(name='div', id='toctitle')
-        if strange_format:
+        if strange_format and not quiet:
             self.stdout.write('STRANGE ', ending='')
         headers = soup.find_all('span', class_='mw-headline')
         ignore = {'מקרא', 'תרגום'}
@@ -264,18 +267,21 @@ class Command(NoArgsCommand):
 
         data = stream.read()
         soup = BeautifulSoup(data)
-        self.stdout.write('%s...' % self.current_verse, ending='')
+        if not quiet:
+            self.stdout.write('%s...' % self.current_verse, ending='')
         self.stdout.flush()
         self.remove_comments(soup)
         self.load_cantillation(self.current_verse, soup)
         self.load_mefarshim(self.current_verse, soup)
-        self.stdout.write('')
+        if not quiet:
+            self.stdout.write('')
         self.stdout.flush()
 
     def handle_noargs(self, **options):
-        global stdout, stderr
+        global stdout, stderr, quiet
         stdout = self.stdout
         stderr = self.stderr
+        quiet = options['quiet']
 
         init_mefarshim()
         if not options['archive'] and not options['file'] or \
@@ -287,8 +293,14 @@ class Command(NoArgsCommand):
         else:
             self.only_book = None
 
+        memory_trace = options['memory']
+        if memory_trace:
+            import objgraph
+            objgraph.show_most_common_types(limit=10)
+        iters = 0
         if options['archive']:
             with tarfile.open(options['archive']) as tar:
+                streams = []
                 while True:
                     next = tar.next()
                     if not next:
@@ -298,6 +310,10 @@ class Command(NoArgsCommand):
                     stream = tar.extractfile(next)
                     self.load_stream(next.name, stream)
                     reset_queries()
+                    tar.members = [] # Free memory, as shown here: http://stackoverflow.com/a/26387270/871910
+                    iters += 1
+                    if iters%10==0 and memory_trace:
+                        objgraph.show_growth(limit=10)
         else:
             with open(options['file'], 'rb') as stream:
                 self.load_stream(options['file'], stream)
