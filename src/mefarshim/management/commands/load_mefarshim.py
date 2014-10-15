@@ -8,6 +8,7 @@ import os
 from mefarshim.parser import sanitize_links
 from text.models import Book, Verse
 from bs4 import BeautifulSoup, Comment
+from django.db import reset_queries
 
 __author__ = 'zmbq'
 
@@ -296,6 +297,7 @@ class Command(NoArgsCommand):
                         continue
                     stream = tar.extractfile(next)
                     self.load_stream(next.name, stream)
+                    reset_queries()
         else:
             with open(options['file'], 'rb') as stream:
                 self.load_stream(options['file'], stream)
