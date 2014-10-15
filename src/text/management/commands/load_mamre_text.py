@@ -15,7 +15,6 @@ class Command(NoArgsCommand):
     def clear_db(self):
         self.stdout.write("Clearing database")
         Verse.objects.all().delete()
-        Book.objects.all().delete()
 
     href_re = re.compile('t(?P<number>\d\d)(?P<division>.)?01\.htm')
 
@@ -123,9 +122,12 @@ class Command(NoArgsCommand):
         for chapter_num in range(1, 1+self.get_num_chapters(book)):
             self.load_chapter(book, chapter_num)
 
+
     def handle_noargs(self, **options):
         with transaction.atomic():
             self.clear_db()
-            self.load_book_names()
+            # self.load_book_names()
             for book in Book.objects.all():
                 self.load_book(book)
+
+        self.stdout.write('Done')
