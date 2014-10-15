@@ -9,7 +9,7 @@ from text.templatetags.bibletags import heb_num
 
 
 def show_chapter(request, book, chapter):
-    book = get_object_or_404(Book, mamre_code=book)
+    book = get_object_or_404(Book, code=book)
     chapter = int(chapter)
     verses = Verse.objects.filter(book=book, chapter=chapter).order_by('number')
     context = dict(
@@ -17,7 +17,7 @@ def show_chapter(request, book, chapter):
         verses = verses
     )
     if chapter>1:
-        context['prev_url'] = reverse(show_chapter, kwargs={'book':book.mamre_code, 'chapter': chapter-1})
+        context['prev_url'] = reverse(show_chapter, kwargs={'book':book.code, 'chapter': chapter-1})
     if Verse.objects.filter(book=book, chapter=chapter+1):
-        context['next_url'] = reverse(show_chapter, kwargs={'book':book.mamre_code, 'chapter': chapter+1})
+        context['next_url'] = reverse(show_chapter, kwargs={'book':book.code, 'chapter': chapter+1})
     return render(request, "text/chapter.html", context)

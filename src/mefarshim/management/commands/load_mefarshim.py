@@ -181,7 +181,7 @@ class Command(NoArgsCommand):
     option_list = NoArgsCommand.option_list + (
         make_option('-a', '--archive', action='store', help='Archive containing the Wikisource pages'),
         make_option('-f', '--file', action='store', help='Load from one file'),
-        make_option('-b', '--book', action='store', help='Only process one book (use mamre_code)'),
+        make_option('-b', '--book', action='store', help='Only process one book (use book code)'),
         make_option('-m', '--memory', action='store_true', help='Show memory usage information'),
         make_option('-q', '--quiet', action='store_true', help="Don't show progress information"),
     )
@@ -289,7 +289,7 @@ class Command(NoArgsCommand):
             raise CommandError("Please specify either --archive or --file")
 
         if options['book']:
-            self.only_book = Book.objects.get(mamre_code=options['book']).name
+            self.only_book = Book.objects.get(code=options['book']).name
         else:
             self.only_book = None
 

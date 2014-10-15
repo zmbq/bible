@@ -113,7 +113,7 @@ def sanitize_links(html):
             return tag
 
         # VERSE_LINK, then
-        url = reverse(MefarshimView.view_name, kwargs={'book': extra[0].mamre_code, 'chapter': extra[1] or 1})
+        url = reverse(MefarshimView.view_name, kwargs={'book': extra[0].code, 'chapter': extra[1] or 1})
         url += '#%s' % heb_num(extra[2] or 1)
         tag = soup.new_tag(name='a', href=url)
         tag['class'] = 'verse-link'

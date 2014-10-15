@@ -24,7 +24,7 @@
         <td>
             {% if verse.similarity %}
                 <span class="verse-number-small">
-                    <a href="{% url current_view book=verse.similarity.verse2.book.mamre_code chapter=verse.similarity.verse2.chapter %}">
+                    <a href="{% url current_view book=verse.similarity.verse2.book.code chapter=verse.similarity.verse2.chapter %}">
                         {{ verse.similarity.verse2.title }}
                     </a>
                 </span>

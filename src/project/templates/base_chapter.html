@@ -32,7 +32,7 @@
                 <ul class="dropdown-menu columny" role="menu">
                     {% for book in books %}
                         <li>
-                            <a href="{% if book.url %}{{ book.url }}{% else %}{% url current_view book=book.mamre_code chapter=1 %}{% endif %}">
+                            <a href="{% if book.url %}{{ book.url }}{% else %}{% url current_view book=book.code chapter=1 %}{% endif %}">
                                 {{ book.name }}
                             </a>
                         </li>

@@ -49,7 +49,7 @@ WSGI_APPLICATION = 'project.wsgi.application'
 
 # Database is defined in local_settings.py
 
-BIBLE_TEXT_ROOT = os.path.join(BASE_DIR, 'text/bible_text/')
+MAMRE_ROOT = os.path.join(BASE_DIR, 'text/bible_text/mamre')
 MEFARSHIM_TEXT_ROOT = os.path.join(BASE_DIR, 'mefarshim/wikitext/')
 
 # Internationalization

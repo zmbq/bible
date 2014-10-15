@@ -28,7 +28,7 @@ class ParashaView(View):
             yield parasha
 
     def all_books(self):
-        books = Book.objects.all().filter(mamre_code__lte='05').order_by('mamre_code')
+        books = Book.objects.all().filter(code__lte='05').order_by('code')
         for book in books:
             first_parasha = book.parashot.order_by('id')[0]
             book.url = reverse(self.view_name, kwargs={'parasha': first_parasha.id})

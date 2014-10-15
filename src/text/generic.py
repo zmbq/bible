@@ -22,7 +22,7 @@ class ChapterView(View, ContextMixin):
             chapter_dict = dict(
                 num = num,
                 name = heb_num(num),
-                url=reverse(self.view_name, kwargs={'book': book.mamre_code, 'chapter': num})
+                url=reverse(self.view_name, kwargs={'book': book.code, 'chapter': num})
             )
             chapters.append(chapter_dict)
         return chapters
@@ -32,20 +32,20 @@ class ChapterView(View, ContextMixin):
         context['book'] = self.book
         context['verses'] = self.verses
         context['title'] = "%s %s" % (self.book.name, heb_num(self.chapter))
-        context['books'] = Book.objects.all().order_by('mamre_code')
+        context['books'] = Book.objects.all().order_by('code')
         context['chapters']= self.load_chapters(self.book)
         context['chapter_heb'] = heb_num(self.chapter)
         context['current_view'] = self.view_name
 
         if self.chapter>1:
-            context['prev_url'] = reverse(self.view_name, kwargs={'book':self.book.mamre_code, 'chapter': self.chapter-1})
+            context['prev_url'] = reverse(self.view_name, kwargs={'book':self.book.code, 'chapter': self.chapter-1})
         if Verse.objects.filter(book=self.book, chapter=self.chapter+1):
-            context['next_url'] = reverse(self.view_name, kwargs={'book':self.book.mamre_code, 'chapter': self.chapter+1})
+            context['next_url'] = reverse(self.view_name, kwargs={'book':self.book.code, 'chapter': self.chapter+1})
 
         return context
 
     def get(self, request, *args, **kwargs):
-        self.book = get_object_or_404(Book, mamre_code=kwargs['book'])
+        self.book = get_object_or_404(Book, code=kwargs['book'])
         self.chapter = int(kwargs['chapter'])
         self.verses = Verse.objects.filter(book=self.book, chapter=self.chapter).order_by('number')
 

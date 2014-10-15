@@ -4,7 +4,7 @@ from text.templatetags.bibletags import heb_num
 
 
 class Book(models.Model):
-    mamre_code = models.CharField(max_length=3, unique=True)
+    code = models.CharField(max_length=3, unique=True)
     name = models.CharField(max_length=50, unique=True)
 
     def __str__(self):
