@@ -6,7 +6,7 @@
             {% if chapters %}
             <li class="dropdown header-dropdown">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ chapter_heb }}<span class="caret"></span></a>
-                <ul class="dropdown-menu columny-narrow" role="menu">
+                <ul class="dropdown-menu {% if chapters|length > 100 %}columny-5{% else %}columny-3{% endif %}" role="menu">
                     {% for chapter in chapters %}
                         <li>
                             <a href="{{ chapter.url }}">{{ chapter.name }}</a>

@@ -53,11 +53,18 @@ tr.parasha-section > td {
     width: 250px;
 }
 
-.columny-narrow {
+.columny-3 {
     -moz-column-count:3; /* Firefox */
     -webkit-column-count:3; /* Safari and Chrome */
     column-count:3;
     width: 100px;
+}
+
+.columny-5 {
+    -moz-column-count:7; /* Firefox */
+    -webkit-column-count:7; /* Safari and Chrome */
+    column-count:7;
+    width: 420px;
 }
 
 /* Fix anchor issues, see here: http://stackoverflow.com/a/13184714/871910 */
