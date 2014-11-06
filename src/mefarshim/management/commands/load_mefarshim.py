@@ -197,6 +197,16 @@ class Command(NoArgsCommand):
 
     def load_mefarshim(self, verse, soup):
         strange_format = soup.find(name='div', id='toctitle')
+        translations = len(soup.findAll(text='תרגום'))
+        if translations>2:
+            # Some pages (http://he.wikisource.org/wiki/%D7%9E%22%D7%92_%D7%93%D7%91%D7%A8%D7%99_%D7%94%D7%99%D7%9E%D7%99%D7%9D_%D7%90_%D7%90_%D7%90)
+            # have both the ordinary and strange versions. These pages have at least 3 translations - one in the ordinary version,
+            # one for the TOC and one for the duplicate version.
+            #
+            # In these pages, we just take the ordinary perushim, and ignore the second part
+            strange_format = None # Use the normal parsers
+            if not quiet:
+                self.stdout.write('DUPLICATE ', ending='')
         if strange_format and not quiet:
             self.stdout.write('STRANGE ', ending='')
         headers = soup.find_all('span', class_='mw-headline')
