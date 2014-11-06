@@ -35,32 +35,3 @@
         </div>
     </div>
 {% endblock %}
-
-{% block additional_scripts %}
-    <script src="https://squaresend.com/squaresend.js"></script>
-    <script>
-        sqs_title = "יצירת קשר";
-        sqs_success = "ההודעה נשלחה בהצלחה"
-        sqs_label_subject = "נושא"
-        sqs_label_message = "הודעה"
-        sqs_label_name = "שם"
-        sqs_label_email = "Email"
-        sqs_label_submit = "שליחה"
-
-        sqs_css = " \
-            html { \
-                direction: rtl; \
-            } \
-            .top strong { \
-                float: right !important; \
-            } \
-\
-            .closer { \
-                float: left !important; \
-                text-indent: -5000px;\
-                background: url(\"{% static "images/close-icon.png" %}\") no-repeat right top; \
-                height: 24px; \
-                width: 24px; \
-            }";
-    </script>
-{% endblock %}
