@@ -170,6 +170,7 @@ def init_mefarshim():
     add('דון יצחק אברבנאל')
     add('העמק דבר')
     add('מנחת שי')
+    add('מפרשי רש"י')
 
     # The Metsudot - sometimes appearing under the title Metsudot, and sometime (Tehilim 107 23-24)
     add('מצודות', MetsudotParser(), 'מצודת דוד', 'מצודת ציון')
