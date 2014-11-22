@@ -24,14 +24,14 @@ class ParashaView(View):
     def all_parashot(self, book):
         parashot = Parasha.objects.filter(book=book).order_by('id')
         for parasha in parashot:
-            parasha.url = reverse(self.view_name, kwargs={'parasha': parasha.id})
+            parasha.url = reverse(self.view_name, kwargs={'parasha_name': parasha.name})
             yield parasha
 
     def all_books(self):
         books = Book.objects.all().filter(code__lte='05').order_by('code')
         for book in books:
             first_parasha = book.parashot.order_by('id')[0]
-            book.url = reverse(self.view_name, kwargs={'parasha': first_parasha.id})
+            book.url = reverse(self.view_name, kwargs={'parasha_name': first_parasha.name})
             yield book
 
     def build_sections(self, parasha):
@@ -52,7 +52,7 @@ class ParashaView(View):
                 yield section
 
     def get(self, request, *args, **kwargs):
-        parasha = get_object_or_404(Parasha, id=int(kwargs['parasha']))
+        parasha = get_object_or_404(Parasha, name=kwargs['parasha_name'])
         context = {}
         context['title'] = 'פרשת %s' % parasha.name
         context['parasha'] = parasha
